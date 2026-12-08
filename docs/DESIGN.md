@@ -69,6 +69,11 @@ texture sources and `View3D` are hidden. Only the contents toggle, never the sur
   applications are not exported at all (Firefox is the usual example) and fall back to a title
   card.
 - The workspace switch happens when the spin settles, not during it.
+- **A settled face fills the frame on its own.** Faces sit at exact 90° steps from the camera, so at
+  rest (and after every spin) only the current face is visible — the cube shape, where two faces
+  meet at an edge, exists only mid-spin. A Compiz-style cube keeps a constant yaw so three faces
+  are always in view; matching that needs either a 45°-offset camera or a continuous scroll rather
+  than the discrete step model used here. Known, and the next thing to address.
 - Special workspaces (negative ids) are not handled; on multiple monitors every screen shows the
   focused monitor's row.
 
