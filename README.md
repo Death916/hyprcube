@@ -19,6 +19,10 @@ Status: v1, works. Tested with Hyprland 0.57.0, Quickshell 0.3.2 and Qt 6.12 on 
 RDNA 3.5 iGPU. `docs/DESIGN.md` covers the architecture, the Qt Quick 3D crash workaround and
 the performance numbers.
 
+Known limitation: faces sit at exact 90° steps, so at rest one face fills the frame and the cube
+corner only appears mid-spin. A constant camera yaw (Compiz keeps three faces in view) is the next
+change — see "Limits" in `docs/DESIGN.md`.
+
 ![hyprcube: four faces spinning](docs/media/cube.gif)
 
 [1440p60 video (6.9 s, 4.4 MB)](https://git.death916.xyz/death916/hyprcube/releases/download/v1.0.0/cube-1440p60.mp4)
