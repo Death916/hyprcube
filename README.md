@@ -19,7 +19,9 @@ Status: v1, works. Tested with Hyprland 0.57.0, Quickshell 0.3.2 and Qt 6.12 on 
 RDNA 3.5 iGPU. `docs/DESIGN.md` covers the architecture, the Qt Quick 3D crash workaround and
 the performance numbers.
 
-<!-- demo: link docs/media/cube.gif and the release video here once recorded -->
+![hyprcube: four faces spinning](docs/media/cube.gif)
+
+[1440p60 video (6.9 s, 4.4 MB)](https://git.death916.xyz/death916/hyprcube/releases/download/v1.0.0/cube-1440p60.mp4)
 
 ## Requirements
 
