@@ -48,15 +48,9 @@ Variants {
 }
 ```
 
-Bind a key to the IPC target:
-
-```conf
-# hyprland.conf
-bind = SUPER, O, exec, qs ipc call cube toggle
-```
+Bind a key in `hyprland.lua`:
 
 ```lua
--- hyprland.lua
 hl.bind("SUPER + O", hl.dsp.exec_cmd("qs ipc call cube toggle"))
 ```
 
@@ -64,6 +58,7 @@ hl.bind("SUPER + O", hl.dsp.exec_cmd("qs ipc call cube toggle"))
 
 | Input | Action |
 |---|---|
+| Drag (left button) | Free-rotate cube (snaps to nearest face on release) |
 | Wheel up / down | Spin next / previous face |
 | Arrow keys | Spin next / previous face |
 | Enter / Space / Left click | Switch to front face and close |

@@ -112,32 +112,10 @@ PanelWindow {
 
                 property real spin: -(CubeState.startIndex + CubeState.stepCount) * 90
 
-                eulerRotation.y: spin + root.yawOffset
+                eulerRotation.y: spin + root.dragYaw
 
                 Behavior on spin {
                     NumberAnimation { duration: 320; easing.type: Easing.OutCubic }
-                }
-
-                Model {
-                    source: "#Rectangle"
-                    position: Qt.vector3d(0, root.sceneH / 2, 0)
-                    eulerRotation.x: -90
-                    scale: Qt.vector3d(root.sceneW / 100, root.sceneW / 100, 1)
-                    materials: PrincipledMaterial {
-                        lighting: PrincipledMaterial.NoLighting
-                        baseColor: CubeTheme.bgSubtle
-                    }
-                }
-
-                Model {
-                    source: "#Rectangle"
-                    position: Qt.vector3d(0, -root.sceneH / 2, 0)
-                    eulerRotation.x: 90
-                    scale: Qt.vector3d(root.sceneW / 100, root.sceneW / 100, 1)
-                    materials: PrincipledMaterial {
-                        lighting: PrincipledMaterial.NoLighting
-                        baseColor: CubeTheme.bgSubtle
-                    }
                 }
 
                 Node {
@@ -148,7 +126,9 @@ PanelWindow {
                         scale: Qt.vector3d(root.sceneW / 100, root.sceneH / 100, 1)
                         materials: PrincipledMaterial {
                             lighting: PrincipledMaterial.NoLighting
-                            cullMode: Material.BackFaceCulling
+                            cullMode: Material.NoCulling
+                            alphaMode: PrincipledMaterial.Blend
+                            opacity: root.faceOpacity
                             baseColorMap: Texture {
                                 sourceItem: faceSlot0
                                 generateMipmaps: true
@@ -165,7 +145,9 @@ PanelWindow {
                         scale: Qt.vector3d(root.sceneW / 100, root.sceneH / 100, 1)
                         materials: PrincipledMaterial {
                             lighting: PrincipledMaterial.NoLighting
-                            cullMode: Material.BackFaceCulling
+                            cullMode: Material.NoCulling
+                            alphaMode: PrincipledMaterial.Blend
+                            opacity: root.faceOpacity
                             baseColorMap: Texture {
                                 sourceItem: faceSlot1
                                 generateMipmaps: true
@@ -182,7 +164,9 @@ PanelWindow {
                         scale: Qt.vector3d(root.sceneW / 100, root.sceneH / 100, 1)
                         materials: PrincipledMaterial {
                             lighting: PrincipledMaterial.NoLighting
-                            cullMode: Material.BackFaceCulling
+                            cullMode: Material.NoCulling
+                            alphaMode: PrincipledMaterial.Blend
+                            opacity: root.faceOpacity
                             baseColorMap: Texture {
                                 sourceItem: faceSlot2
                                 generateMipmaps: true
@@ -199,7 +183,9 @@ PanelWindow {
                         scale: Qt.vector3d(root.sceneW / 100, root.sceneH / 100, 1)
                         materials: PrincipledMaterial {
                             lighting: PrincipledMaterial.NoLighting
-                            cullMode: Material.BackFaceCulling
+                            cullMode: Material.NoCulling
+                            alphaMode: PrincipledMaterial.Blend
+                            opacity: root.faceOpacity
                             baseColorMap: Texture {
                                 sourceItem: faceSlot3
                                 generateMipmaps: true
@@ -211,13 +197,26 @@ PanelWindow {
         }
     }
 
-    readonly property real pitchTilt: 14
-    readonly property real yawOffset: -26
+    property real dragPitch: 0
+    property real dragYaw: 0
+
+    Behavior on dragPitch {
+        enabled: !input.dragging
+        NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+    }
+
+    Behavior on dragYaw {
+        enabled: !input.dragging
+        NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+    }
+
+    readonly property real pitchTilt: 14 + dragPitch
     readonly property real alignment: {
-        let a = (((hull.spin + yawOffset) % 90) + 90) % 90;
+        let a = (((hull.spin + root.dragYaw) % 90) + 90) % 90;
         return Math.min(a, 90 - a) / 45;
     }
-    readonly property real cameraDistance: 2250 + 650 * alignment
+    readonly property real faceOpacity: input.dragging ? 0.58 : (0.85 - 0.30 * alignment)
+    readonly property real cameraDistance: 2200 + 750 * alignment
 
     MouseArea {
         id: input
@@ -226,9 +225,46 @@ PanelWindow {
         enabled: CubeState.opened
         acceptedButtons: Qt.LeftButton
 
-        onClicked: {
-            CubeState.commit();
-            input.forceActiveFocus();
+        property real pressX: 0
+        property real pressY: 0
+        property bool dragging: false
+
+        onPressed: (mouse) => {
+            pressX = mouse.x;
+            pressY = mouse.y;
+            dragging = false;
+        }
+
+        onPositionChanged: (mouse) => {
+            if (!(mouse.buttons & Qt.LeftButton)) return;
+            let dx = mouse.x - pressX;
+            let dy = mouse.y - pressY;
+            if (!dragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+                dragging = true;
+            }
+            if (dragging) {
+                root.dragYaw = dx * 0.35;
+                root.dragPitch = Math.max(-55, Math.min(55, dy * 0.25));
+            }
+        }
+
+        onReleased: {
+            if (dragging) {
+                let steps = -Math.round(root.dragYaw / 90);
+                dragging = false;
+                if (steps !== 0) CubeState.step(steps);
+                root.dragYaw = 0;
+                root.dragPitch = 0;
+            } else {
+                CubeState.commit();
+                input.forceActiveFocus();
+            }
+        }
+
+        onCanceled: {
+            dragging = false;
+            root.dragYaw = 0;
+            root.dragPitch = 0;
         }
 
         onWheel: (wheel) => {
@@ -246,7 +282,13 @@ PanelWindow {
         Connections {
             target: CubeState
             function onOpenedChanged() {
-                if (CubeState.opened) input.forceActiveFocus();
+                if (CubeState.opened) {
+                    input.forceActiveFocus();
+                } else {
+                    input.dragging = false;
+                    root.dragYaw = 0;
+                    root.dragPitch = 0;
+                }
             }
         }
     }
