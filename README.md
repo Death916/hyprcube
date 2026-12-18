@@ -4,7 +4,7 @@ A Compiz-style 3D desktop cube overlay for Hyprland, built with Quickshell and Q
 
 ![hyprcube](docs/media/cube.gif)
 
-[1440p60 video](https://git.death916.xyz/death916/hyprcube/releases/download/v1.0.0/cube-1440p60.mp4)
+[Website](https://hyprcube.death916.xyz) · [1440p60 video](https://git.death916.xyz/death916/hyprcube/releases/download/v1.0.0/cube-1440p60.mp4)
 
 ## Requirements
 
