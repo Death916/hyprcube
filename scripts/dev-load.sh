@@ -7,7 +7,7 @@ scratch=$(mktemp -d /tmp/hyprcube-dev.XXXXXX)
 cp "$repo"/qml/*.qml "$scratch"/
 cp "$repo"/examples/shell.qml "$scratch"/
 
-if [ -z "${NIXPKGS_QT6_QML_IMPORT_PATH:-}" ]; then
+if [ -z "${NIXPKGS_QT6_QML_IMPORT_PATH:-}" ] && [ -d /nix/store ]; then
   q3d=$(ls -d /nix/store/*-qtquick3d-6.*/lib/qt-6/qml 2>/dev/null | head -1 || true)
   if [ -z "$q3d" ]; then
     echo "qtquick3d not found in /nix/store; set NIXPKGS_QT6_QML_IMPORT_PATH yourself" >&2

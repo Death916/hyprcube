@@ -129,6 +129,7 @@ PanelWindow {
                             cullMode: Material.NoCulling
                             alphaMode: PrincipledMaterial.Blend
                             opacity: root.faceOpacity
+                            baseColor: root.faceShade(0)
                             baseColorMap: Texture {
                                 sourceItem: faceSlot0
                                 generateMipmaps: true
@@ -148,6 +149,7 @@ PanelWindow {
                             cullMode: Material.NoCulling
                             alphaMode: PrincipledMaterial.Blend
                             opacity: root.faceOpacity
+                            baseColor: root.faceShade(1)
                             baseColorMap: Texture {
                                 sourceItem: faceSlot1
                                 generateMipmaps: true
@@ -167,6 +169,7 @@ PanelWindow {
                             cullMode: Material.NoCulling
                             alphaMode: PrincipledMaterial.Blend
                             opacity: root.faceOpacity
+                            baseColor: root.faceShade(2)
                             baseColorMap: Texture {
                                 sourceItem: faceSlot2
                                 generateMipmaps: true
@@ -186,6 +189,7 @@ PanelWindow {
                             cullMode: Material.NoCulling
                             alphaMode: PrincipledMaterial.Blend
                             opacity: root.faceOpacity
+                            baseColor: root.faceShade(3)
                             baseColorMap: Texture {
                                 sourceItem: faceSlot3
                                 generateMipmaps: true
@@ -208,6 +212,12 @@ PanelWindow {
     Behavior on dragYaw {
         enabled: !input.dragging
         NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+    }
+
+    function faceShade(faceIndex) {
+        let rad = (hull.spin + root.dragYaw + faceIndex * 90) * Math.PI / 180;
+        let v = 0.74 + 0.26 * Math.cos(rad);
+        return Qt.rgba(v, v, v, 1);
     }
 
     readonly property real pitchTilt: 14 + dragPitch

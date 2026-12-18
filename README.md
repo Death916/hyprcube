@@ -28,7 +28,28 @@ A Compiz-style 3D desktop cube overlay for Hyprland, built with Quickshell and Q
 
 If home-manager session variables are not propagated to Quickshell, set `NIXPKGS_QT6_QML_IMPORT_PATH` in your compositor config and disable the module export with `programs.hyprcube.sessionVariable = false`.
 
-### Manual
+### Manual (non-Nix)
+
+Install Qt Quick 3D from your distro packages:
+
+```sh
+# Arch
+sudo pacman -S qt6-quick3d
+
+# Fedora
+sudo dnf install qt6-qtquick3d
+
+# Debian / Ubuntu
+sudo apt install qml6-module-qtquick3d
+```
+
+Then copy the QML files into your Quickshell config directory:
+
+```sh
+cp qml/*.qml ~/.config/quickshell/
+```
+
+### Manual (Nix)
 
 ```sh
 cp qml/*.qml ~/.config/quickshell/
