@@ -6,8 +6,8 @@ import Quickshell.Wayland
 PanelWindow {
     id: root
 
-    required property var modelData
-    screen: modelData
+    property var modelData: null
+    screen: modelData || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: CubeState.opened ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None

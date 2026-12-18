@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>hyprcube — Compiz-style 3D Desktop Cube for Hyprland</title>
+  <meta name="description" content="A Compiz-style 3D transparent desktop cube overlay for Hyprland, built with Quickshell and Qt Quick 3D.">
+  <script defer src="https://umami.death916.xyz/script.js" data-website-id="90d427a0-2618-4f55-91ca-d2159409a756"></script>
+  <style>
+    :root {
+      --bg: #0e0e10;
+      --surface: #16161a;
+      --surface-2: #1e1e24;
+      --border: rgba(255, 255, 255, 0.08);
+      --fg: #ececef;
+      --fg-muted: #9898a6;
+      --accent: #7aa2f7;
+      --accent-soft: rgba(122, 162, 247, 0.14);
+      --radius: 12px;
+      --mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 500px at 50% -10%, rgba(122, 162, 247, 0.12), transparent 70%),
+        var(--bg);
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--fg);
+      letter-spacing: -0.01em;
+    }
+
+    .brand:hover { text-decoration: none; }
+
+    .cube-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.92rem;
+    }
+
+    .nav-links a { color: var(--fg-muted); }
+    .nav-links a:hover { color: var(--fg); text-decoration: none; }
+
+    .hero {
+      padding: 72px 0 48px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--fg-muted);
+      margin-bottom: 20px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      max-width: 620px;
+      margin: 0 auto 32px;
+      color: var(--fg-muted);
+      font-size: 1.1rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b0d14;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover { background: #8eb2ff; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--fg);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-2);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .preview-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .preview-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    section {
+      padding: 56px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 24px 0 10px;
+      color: var(--fg);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .card p {
+      color: var(--fg-muted);
+      font-size: 0.92rem;
+    }
+
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #d8dee9;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    th {
+      color: var(--fg-muted);
+      font-weight: 600;
+      background: var(--surface-2);
+    }
+
+    .note {
+      color: var(--fg-muted);
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+
+    footer {
+      padding: 36px 0 48px;
+      border-top: 1px solid var(--border);
+      color: var(--fg-muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/>
+          <path d="M3 7l9 5 9-5"/>
+          <path d="M12 12v10"/>
+        </svg>
+        hyprcube
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#controls">Controls</a>
+        <a href="https://git.death916.xyz/death916/hyprcube">Source</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="border-top: none;">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        <span>xyz.death916.hyprcube</span>
+      </div>
+      <h1>Compiz Desktop Cube<br>for Hyprland</h1>
+      <p class="subtitle">
+        An interactive 3D transparent workspace cube overlay built with Quickshell and Qt Quick 3D.
+        Plain QML, zero compositor plugins, survives Hyprland updates.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#install">Get Started</a>
+        <a class="btn btn-secondary" href="https://git.death916.xyz/death916/hyprcube">View Repository</a>
+        <a class="btn btn-secondary" href="https://git.death916.xyz/death916/hyprcube/releases/download/v1.0.0/cube-1440p60.mp4">1440p60 Demo</a>
+      </div>
+      <div class="preview-frame">
+        <img src="media/cube.gif" alt="hyprcube 3D desktop cube rotating between four Hyprland workspaces">
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Features</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Transparent 3D Cube</h3>
+          <p>Semi-transparent faces with angle-based depth shading let you see through the front workspace to the inside and back faces while rotating.</p>
+        </div>
+        <div class="card">
+          <h3>Free-Look Drag &amp; Spin</h3>
+          <p>Click-and-drag to freely tilt and inspect the cube in 3D, or spin cleanly with the mouse wheel, arrow keys, or IPC.</p>
+        </div>
+        <div class="card">
+          <h3>Live Window Captures</h3>
+          <p>Uses <code>hyprland-toplevel-export-v1</code> to composite real window geometry onto each workspace face.</p>
+        </div>
+        <div class="card">
+          <h3>No Compositor Plugin</h3>
+          <p>Pure QML running in Quickshell with Qt Quick 3D—no Hyprland ABI coupling or rebuilds on compositor upgrades.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Installation</h2>
+
+      <h3>Nix / home-manager</h3>
+      <pre><code>{
+  inputs.hyprcube.url = "git+https://git.death916.xyz/death916/hyprcube";
+
+  imports = [ inputs.hyprcube.homeManagerModules.default ];
+
+  programs.hyprcube.enable = true;
+}</code></pre>
+
+      <h3>Arch, Fedora, Debian / Ubuntu</h3>
+      <pre><code># Install Qt Quick 3D
+sudo pacman -S qt6-quick3d            # Arch
+sudo dnf install qt6-qtquick3d        # Fedora
+sudo apt install qml6-module-qtquick3d # Debian / Ubuntu
+
+# Copy QML files into your Quickshell config
+cp qml/*.qml ~/.config/quickshell/</code></pre>
+
+      <h3>Shell &amp; Hyprland Integration</h3>
+      <pre><code>// shell.qml
+Variants {
+    model: Quickshell.screens
+    delegate: Component {
+        Cube {}
+    }
+}</code></pre>
+      <pre style="margin-top: 12px;"><code>-- hyprland.lua
+hl.bind("SUPER + O", hl.dsp.exec_cmd("qs ipc call cube toggle"))</code></pre>
+    </section>
+
+    <section id="controls">
+      <h2>Controls</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Left-click drag</td>
+            <td>Free-rotate &amp; tilt cube (snaps to nearest face on release)</td>
+          </tr>
+          <tr>
+            <td>Wheel up / down</td>
+            <td>Spin next / previous face</td>
+          </tr>
+          <tr>
+            <td>Arrow keys</td>
+            <td>Spin next / previous face</td>
+          </tr>
+          <tr>
+            <td>Left click / Enter / Space</td>
+            <td>Switch to front face and close</td>
+          </tr>
+          <tr>
+            <td>Escape</td>
+            <td>Close without switching</td>
+          </tr>
+          <tr>
+            <td>IPC</td>
+            <td><code>qs ipc call cube toggle|open|close|step 1|step -1|commit</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>hyprcube — MIT License</span>
+    <span><a href="https://git.death916.xyz/death916/hyprcube">git.death916.xyz/death916/hyprcube</a></span>
+  </footer>
+</body>
+</html>

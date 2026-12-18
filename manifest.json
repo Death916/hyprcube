@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "xyz.death916.hyprcube",
+  "name": "hyprcube",
+  "version": "1.0.0",
+  "author": "death916",
+  "description": "Compiz-style 3D transparent desktop cube overlay for Hyprland",
+  "homepage": "https://hyprcube.death916.xyz",
+  "kinds": [
+    "overlay"
+  ],
+  "entryPoints": {
+    "overlay": "qml/Cube.qml"
+  }
+}
