@@ -104,79 +104,106 @@ PanelWindow {
         }
 
         Node {
-            id: hull
-
-            property real spin: -(CubeState.startIndex + CubeState.stepCount) * 90
-
-            eulerRotation: Qt.vector3d(-12, spin, 0)
-
-            Behavior on spin {
-                NumberAnimation { duration: 320; easing.type: Easing.OutCubic }
-            }
+            id: tiltRig
+            eulerRotation.x: root.pitchTilt
 
             Node {
-                eulerRotation.y: 0
+                id: hull
+
+                property real spin: -(CubeState.startIndex + CubeState.stepCount) * 90
+
+                eulerRotation.y: spin + root.yawOffset
+
+                Behavior on spin {
+                    NumberAnimation { duration: 320; easing.type: Easing.OutCubic }
+                }
+
                 Model {
                     source: "#Rectangle"
-                    position: Qt.vector3d(0, 0, root.sceneW / 2)
-                    scale: Qt.vector3d(root.sceneW / 100, root.sceneH / 100, 1)
+                    position: Qt.vector3d(0, root.sceneH / 2, 0)
+                    eulerRotation.x: -90
+                    scale: Qt.vector3d(root.sceneW / 100, root.sceneW / 100, 1)
                     materials: PrincipledMaterial {
                         lighting: PrincipledMaterial.NoLighting
-                        cullMode: Material.NoCulling
-                        baseColorMap: Texture {
-                            sourceItem: faceSlot0
-                            generateMipmaps: true
+                        baseColor: CubeTheme.bgSubtle
+                    }
+                }
+
+                Model {
+                    source: "#Rectangle"
+                    position: Qt.vector3d(0, -root.sceneH / 2, 0)
+                    eulerRotation.x: 90
+                    scale: Qt.vector3d(root.sceneW / 100, root.sceneW / 100, 1)
+                    materials: PrincipledMaterial {
+                        lighting: PrincipledMaterial.NoLighting
+                        baseColor: CubeTheme.bgSubtle
+                    }
+                }
+
+                Node {
+                    eulerRotation.y: 0
+                    Model {
+                        source: "#Rectangle"
+                        position: Qt.vector3d(0, 0, root.sceneW / 2)
+                        scale: Qt.vector3d(root.sceneW / 100, root.sceneH / 100, 1)
+                        materials: PrincipledMaterial {
+                            lighting: PrincipledMaterial.NoLighting
+                            cullMode: Material.BackFaceCulling
+                            baseColorMap: Texture {
+                                sourceItem: faceSlot0
+                                generateMipmaps: true
+                            }
                         }
                     }
                 }
-            }
 
-            Node {
-                eulerRotation.y: 90
-                Model {
-                    source: "#Rectangle"
-                    position: Qt.vector3d(0, 0, root.sceneW / 2)
-                    scale: Qt.vector3d(root.sceneW / 100, root.sceneH / 100, 1)
-                    materials: PrincipledMaterial {
-                        lighting: PrincipledMaterial.NoLighting
-                        cullMode: Material.NoCulling
-                        baseColorMap: Texture {
-                            sourceItem: faceSlot1
-                            generateMipmaps: true
+                Node {
+                    eulerRotation.y: 90
+                    Model {
+                        source: "#Rectangle"
+                        position: Qt.vector3d(0, 0, root.sceneW / 2)
+                        scale: Qt.vector3d(root.sceneW / 100, root.sceneH / 100, 1)
+                        materials: PrincipledMaterial {
+                            lighting: PrincipledMaterial.NoLighting
+                            cullMode: Material.BackFaceCulling
+                            baseColorMap: Texture {
+                                sourceItem: faceSlot1
+                                generateMipmaps: true
+                            }
                         }
                     }
                 }
-            }
 
-            Node {
-                eulerRotation.y: 180
-                Model {
-                    source: "#Rectangle"
-                    position: Qt.vector3d(0, 0, root.sceneW / 2)
-                    scale: Qt.vector3d(root.sceneW / 100, root.sceneH / 100, 1)
-                    materials: PrincipledMaterial {
-                        lighting: PrincipledMaterial.NoLighting
-                        cullMode: Material.NoCulling
-                        baseColorMap: Texture {
-                            sourceItem: faceSlot2
-                            generateMipmaps: true
+                Node {
+                    eulerRotation.y: 180
+                    Model {
+                        source: "#Rectangle"
+                        position: Qt.vector3d(0, 0, root.sceneW / 2)
+                        scale: Qt.vector3d(root.sceneW / 100, root.sceneH / 100, 1)
+                        materials: PrincipledMaterial {
+                            lighting: PrincipledMaterial.NoLighting
+                            cullMode: Material.BackFaceCulling
+                            baseColorMap: Texture {
+                                sourceItem: faceSlot2
+                                generateMipmaps: true
+                            }
                         }
                     }
                 }
-            }
 
-            Node {
-                eulerRotation.y: 270
-                Model {
-                    source: "#Rectangle"
-                    position: Qt.vector3d(0, 0, root.sceneW / 2)
-                    scale: Qt.vector3d(root.sceneW / 100, root.sceneH / 100, 1)
-                    materials: PrincipledMaterial {
-                        lighting: PrincipledMaterial.NoLighting
-                        cullMode: Material.NoCulling
-                        baseColorMap: Texture {
-                            sourceItem: faceSlot3
-                            generateMipmaps: true
+                Node {
+                    eulerRotation.y: 270
+                    Model {
+                        source: "#Rectangle"
+                        position: Qt.vector3d(0, 0, root.sceneW / 2)
+                        scale: Qt.vector3d(root.sceneW / 100, root.sceneH / 100, 1)
+                        materials: PrincipledMaterial {
+                            lighting: PrincipledMaterial.NoLighting
+                            cullMode: Material.BackFaceCulling
+                            baseColorMap: Texture {
+                                sourceItem: faceSlot3
+                                generateMipmaps: true
+                            }
                         }
                     }
                 }
@@ -184,11 +211,13 @@ PanelWindow {
         }
     }
 
+    readonly property real pitchTilt: 14
+    readonly property real yawOffset: -26
     readonly property real alignment: {
-        let a = Math.abs(hull.spin % 90);
+        let a = (((hull.spin + yawOffset) % 90) + 90) % 90;
         return Math.min(a, 90 - a) / 45;
     }
-    readonly property real cameraDistance: 2100 + 800 * alignment
+    readonly property real cameraDistance: 2250 + 650 * alignment
 
     MouseArea {
         id: input
