@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick3D
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 
 PanelWindow {
@@ -26,6 +27,13 @@ PanelWindow {
 
     Region { id: emptyMask }
 
+    BackgroundEffect.blurRegion: root.backdropMode === "dim" && CubeState.opened ? backdropBlur : null
+
+    Region {
+        id: backdropBlur
+        item: root.contentItem
+    }
+
     readonly property var monitor: screen
     readonly property real monitorWidth: monitor && monitor.width > 0 ? monitor.width : 1920
     readonly property real monitorHeight: monitor && monitor.height > 0 ? monitor.height : 1080
@@ -36,11 +44,88 @@ PanelWindow {
     readonly property real sceneW: 1300
     readonly property real sceneH: sceneW * faceH / faceW
 
+    readonly property string backdropMode: {
+        let mode = "";
+        try {
+            mode = String(CubeTheme.backdrop || "");
+        } catch (e) {
+            mode = "";
+        }
+        return mode === "transparent" || mode === "solid" || mode === "wallpaper" ? mode : "dim";
+    }
+
+    readonly property real backdropLevel: {
+        let level = NaN;
+        try {
+            level = Number(CubeTheme.backdropDim);
+        } catch (e) {
+            level = NaN;
+        }
+        return isFinite(level) ? Math.max(0, Math.min(1, level)) : 0.55;
+    }
+
+    readonly property string wallpaperOverride: {
+        let path = "";
+        try {
+            path = String(CubeTheme.wallpaper || "");
+        } catch (e) {
+            path = "";
+        }
+        return path;
+    }
+
+    property string discoveredWallpaper: ""
+    readonly property string wallpaperSource: wallpaperOverride !== "" ? wallpaperOverride : discoveredWallpaper
+    readonly property bool hasBackdrop: backdropMode === "solid" || backdropMode === "dim"
+        || (backdropMode === "wallpaper" && wallpaperSource !== "")
+
+    function parseWallpaperQuery(text) {
+        let prefix = "currently displaying: image: ";
+        let want = monitor && monitor.name ? String(monitor.name) : "";
+        let lines = String(text).split("\n");
+        let fallback = "";
+        for (let i = 0; i < lines.length; i++) {
+            let marker = lines[i].indexOf(prefix);
+            if (marker < 0) continue;
+            let path = lines[i].slice(marker + prefix.length).trim();
+            if (path === "") continue;
+            if (want !== "" && lines[i].indexOf(want + ":") >= 0) return path;
+            if (fallback === "") fallback = path;
+        }
+        return fallback;
+    }
+
+    function refreshWallpaper() {
+        if (backdropMode !== "wallpaper" || wallpaperOverride !== "" || wallpaperQuery.running) return;
+        wallpaperQuery.running = true;
+    }
+
+    Component.onCompleted: refreshWallpaper()
+
+    Connections {
+        target: CubeState
+        function onOpenedChanged() {
+            if (CubeState.opened) root.refreshWallpaper();
+        }
+    }
+
+    Process {
+        id: wallpaperQuery
+        command: ["sh", "-c", "awww query 2>/dev/null || swww query 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let path = root.parseWallpaperQuery(text);
+                if (path !== "") root.discoveredWallpaper = path;
+            }
+        }
+    }
+
     Item {
         id: sourceHost
         width: root.faceW
         height: root.faceH
         visible: CubeState.opened
+        x: -root.faceW - 64
 
         CubeFace {
             id: faceSlot0
@@ -75,14 +160,29 @@ PanelWindow {
         }
     }
 
-    Rectangle {
+    Item {
         id: backdrop
         anchors.fill: parent
-        color: CubeTheme.bg
+        visible: root.hasBackdrop
         opacity: CubeState.opened ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation { duration: 160; easing.type: Easing.OutQuad }
+        }
+
+        Image {
+            anchors.fill: parent
+            visible: root.backdropMode === "wallpaper" && root.wallpaperSource !== ""
+            source: root.backdropMode === "wallpaper" ? root.wallpaperSource : ""
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: true
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: CubeTheme.bg
+            opacity: root.backdropMode === "solid" ? 1 : root.backdropLevel
         }
     }
 
@@ -225,7 +325,7 @@ PanelWindow {
         let a = (((hull.spin + root.dragYaw) % 90) + 90) % 90;
         return Math.min(a, 90 - a) / 45;
     }
-    readonly property real faceOpacity: input.dragging ? 0.58 : (0.85 - 0.30 * alignment)
+    readonly property real faceOpacity: input.dragging ? 0.58 : (0.90 - 0.25 * alignment)
     readonly property real cameraDistance: 2200 + 750 * alignment
 
     MouseArea {

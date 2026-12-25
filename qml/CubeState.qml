@@ -112,6 +112,7 @@ Singleton {
     function open() {
         root.rebuild();
         root.opened = true;
+        rebuildDelay.restart();
     }
 
     function close() {
@@ -142,6 +143,13 @@ Singleton {
         name: "cube"
         description: "Toggle Compiz cube"
         onPressed: root.toggle()
+    }
+
+    Timer {
+        id: rebuildDelay
+        interval: 200
+        repeat: false
+        onTriggered: if (root.opened) root.rebuild()
     }
 
     IpcHandler {

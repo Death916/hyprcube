@@ -12,4 +12,8 @@ Singleton {
     readonly property int fontSizeLarge: 15
 
     readonly property int radius: 8
+
+    readonly property string backdrop: "dim"
+    readonly property real backdropDim: 0.55
+    readonly property string wallpaper: ""
 }
