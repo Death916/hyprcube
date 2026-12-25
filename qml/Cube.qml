@@ -11,7 +11,7 @@ PanelWindow {
     screen: modelData || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: CubeState.opened ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: CubeState.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "cube"
 
     anchors {
@@ -389,11 +389,19 @@ PanelWindow {
         Keys.onReturnPressed: CubeState.commit()
         Keys.onSpacePressed: CubeState.commit()
 
+        Timer {
+            id: focusRetry
+            interval: 60
+            repeat: false
+            onTriggered: if (CubeState.opened) input.forceActiveFocus()
+        }
+
         Connections {
             target: CubeState
             function onOpenedChanged() {
                 if (CubeState.opened) {
                     input.forceActiveFocus();
+                    focusRetry.restart();
                 } else {
                     input.dragging = false;
                     root.dragYaw = 0;
